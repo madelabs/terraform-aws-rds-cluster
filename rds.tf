@@ -64,8 +64,8 @@ resource "aws_rds_cluster" "primary" {
       replication_source_identifier
     ]
     precondition {
-      condition     = (var.instance_class == "db.serverless") == (var.serverlessv2_scaling != null)
-      error_message = "Set serverlessv2_scaling when instance_class is db.serverless, and only then."
+      condition     = var.instance_class != "db.serverless" || var.serverlessv2_scaling != null
+      error_message = "instance_class is ${var.instance_class}, which needs serverlessv2_scaling to be set."
     }
   }
 }

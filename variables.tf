@@ -320,7 +320,7 @@ variable "scale_out_cooldown" {
 }
 
 variable "serverlessv2_scaling" {
-  description = "Aurora Serverless v2 capacity range, in ACUs. Set it together with instance_class = \"db.serverless\". Leave it null for provisioned instances."
+  description = "Aurora Serverless v2 capacity range of the cluster, in ACUs. Required when instance_class is \"db.serverless\". It can also be set on a cluster with provisioned instances, as the first step of moving it to Serverless v2."
   type = object({
     min_capacity = number
     max_capacity = number
@@ -328,7 +328,7 @@ variable "serverlessv2_scaling" {
   default = null
 
   validation {
-    condition     = var.serverlessv2_scaling == null ? true : var.serverlessv2_scaling.min_capacity <= var.serverlessv2_scaling.max_capacity
-    error_message = "serverlessv2_scaling.min_capacity must not be greater than max_capacity."
+    condition     = var.serverlessv2_scaling == null ? true : (var.serverlessv2_scaling.min_capacity != null && var.serverlessv2_scaling.max_capacity != null ? var.serverlessv2_scaling.min_capacity <= var.serverlessv2_scaling.max_capacity : false)
+    error_message = "serverlessv2_scaling needs both min_capacity and max_capacity, and min_capacity must not be greater than max_capacity."
   }
 }
