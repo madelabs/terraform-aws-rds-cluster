@@ -318,3 +318,17 @@ variable "scale_out_cooldown" {
   type        = number
   default     = 300
 }
+
+variable "serverlessv2_scaling" {
+  description = "Aurora Serverless v2 capacity range, in ACUs. Set it together with instance_class = \"db.serverless\". Leave it null for provisioned instances."
+  type = object({
+    min_capacity = number
+    max_capacity = number
+  })
+  default = null
+
+  validation {
+    condition     = var.serverlessv2_scaling == null ? true : var.serverlessv2_scaling.min_capacity <= var.serverlessv2_scaling.max_capacity
+    error_message = "serverlessv2_scaling.min_capacity must not be greater than max_capacity."
+  }
+}

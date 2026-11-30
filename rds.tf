@@ -50,10 +50,23 @@ resource "aws_rds_cluster" "primary" {
   preferred_maintenance_window        = var.preferred_maintenance_window
   preferred_backup_window             = var.preferred_backup_window
   tags                                = var.cluster_tags
+
+  dynamic "serverlessv2_scaling_configuration" {
+    for_each = var.serverlessv2_scaling == null ? [] : [var.serverlessv2_scaling]
+    content {
+      min_capacity = serverlessv2_scaling_configuration.value.min_capacity
+      max_capacity = serverlessv2_scaling_configuration.value.max_capacity
+    }
+  }
+
   lifecycle {
     ignore_changes = [
       replication_source_identifier
     ]
+    precondition {
+      condition     = (var.instance_class == "db.serverless") == (var.serverlessv2_scaling != null)
+      error_message = "Set serverlessv2_scaling when instance_class is db.serverless, and only then."
+    }
   }
 }
 
