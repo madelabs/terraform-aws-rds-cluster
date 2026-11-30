@@ -14,7 +14,9 @@ It gets a list of inputs, and creates an Aurora Postgres Cluster, with a configu
 There is a naming convention for the created resources, and the caller is allowed to provide some prefixes and suffixes, that are used to build the names.
 The caller can also choose between providing a password through an AWS Secrets Manager Secret, or let the module generate a password for it.
 
-It supports Enhanced Monitoring, performance insights and auto-scale.
+It supports Enhanced Monitoring, performance insights, auto-scale and Aurora Serverless v2.
+
+For Serverless v2, set `instance_class = "db.serverless"` and a capacity range in `serverlessv2_scaling` (see Example 3 in `docs/example.tf`). Moving an existing provisioned cluster to Serverless v2 modifies every instance in place, the writer included. With the default `apply_changes_immediately = true` those changes run at once, so expect an outage, or set `serverlessv2_scaling` first and change `instance_class` in a maintenance window.
 
 ![PlantUML model](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/madelabs/terraform-aws-rds-cluster/main/docs/diagram.puml)
 

@@ -1,6 +1,7 @@
-# This file has two examples showing some different ways to utilize the module:
+# This file has three examples showing some different ways to utilize the module:
 # Example 1 is when you don't want to specify a password. In this case, the module is going to generate a random password for the cluster, and you can access it using the ouput secret that is created.
 # Example 2 is when you want to specify a password. In this case, it has to be done through a Secrets Manager secret. You create the secret, add the desired password there, and provide secret_id variable, so the module can access it.
+# Example 3 is an Aurora Serverless v2 cluster. instance_class must be "db.serverless", and serverlessv2_scaling sets the capacity range in ACUs.
 
 #Example 1
 module "example_project" {
@@ -119,4 +120,22 @@ module "example_project_2" {
   }]
 }
 
-
+#Example 3
+module "example_project_3" {
+  source                    = "madelabs/rds-cluster/aws"
+  version                   = "0.0.12"
+  generate_password         = true
+  env                       = "dev"
+  aurora_security_group_id  = "sg-0fb4ba8549e60d174"
+  instance_class            = "db.serverless"
+  subnet_group_name         = "default"
+  cluster_suffix_name       = "aurorapg-3"
+  final_snapshot_identifier = "dev-aurorapg-3-snapshot"
+  db_master_user            = "root"
+  postgres_version          = "17.11"
+  database_instance_count   = 1
+  serverlessv2_scaling = {
+    min_capacity = 0.5
+    max_capacity = 2
+  }
+}
