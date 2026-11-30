@@ -5,7 +5,12 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - Support to global cluster
+
+## [0.0.12] - 2026-11-30
+
 - Adding optional support to Aurora Serverless v2, through the serverlessv2_scaling variable (use it with instance_class = "db.serverless");
+- Installing Terraform in the fmt and validate checks, and letting terraform-docs push the regenerated README;
+
 ## [0.0.11] - 2024-10-02
 
 - Removing special charactere from the generated password. Rds does not accept some special characteres, and this can cause errors depending on the generated password;
