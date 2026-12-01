@@ -14,7 +14,9 @@ It gets a list of inputs, and creates an Aurora Postgres Cluster, with a configu
 There is a naming convention for the created resources, and the caller is allowed to provide some prefixes and suffixes, that are used to build the names.
 The caller can also choose between providing a password through an AWS Secrets Manager Secret, or let the module generate a password for it.
 
-It supports Enhanced Monitoring, performance insights and auto-scale.
+It supports Enhanced Monitoring, performance insights, auto-scale and Aurora Serverless v2.
+
+For Serverless v2, set `instance_class = "db.serverless"` and a capacity range in `serverlessv2_scaling` (see Example 3 in `docs/example.tf`). Moving an existing provisioned cluster to Serverless v2 modifies every instance in place, the writer included. With the default `apply_changes_immediately = true` those changes run at once, so expect an outage, or set `serverlessv2_scaling` first and change `instance_class` in a maintenance window.
 
 ![PlantUML model](http://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/madelabs/terraform-aws-rds-cluster/main/docs/diagram.puml)
 
@@ -95,6 +97,7 @@ No modules.
 | <a name="input_scale_out_cooldown"></a> [scale\_out\_cooldown](#input\_scale\_out\_cooldown) | The number of seconds to wait, after an scale out operation, before increasing even more the capacity, i.e., the number of available instances | `number` | `300` | no |
 | <a name="input_secret_deletion_window_in_days"></a> [secret\_deletion\_window\_in\_days](#input\_secret\_deletion\_window\_in\_days) | How many days the secret will be kept after the infrastructure is destroyed. | `number` | `7` | no |
 | <a name="input_secret_id"></a> [secret\_id](#input\_secret\_id) | The aws resource id where the password is stored. This is also the arn of the secret. This module reads the password and use its value as the master user password. | `string` | `""` | no |
+| <a name="input_serverlessv2_scaling"></a> [serverlessv2\_scaling](#input\_serverlessv2\_scaling) | Aurora Serverless v2 capacity range of the cluster, in ACUs. Required when instance\_class is "db.serverless". It can also be set on a cluster with provisioned instances, as the first step of moving it to Serverless v2. | <pre>object({<br>    min_capacity = number<br>    max_capacity = number<br>  })</pre> | `null` | no |
 | <a name="input_skip_final_snapshot"></a> [skip\_final\_snapshot](#input\_skip\_final\_snapshot) | Determines whether a final DB snapshot is created before the DB cluster is deleted. If true is specified, no DB snapshot is created. If false is specified, a DB snapshot is created before the DB cluster is deleted, using the value from final\_snapshot\_identifier. | `bool` | `false` | no |
 | <a name="input_snapshot_identifier"></a> [snapshot\_identifier](#input\_snapshot\_identifier) | Specifies whether or not to create this cluster from a snapshot. You can use either the name or ARN when specifying a DB cluster snapshot, or the ARN when specifying a DB snapshot. | `string` | `null` | no |
 | <a name="input_storage_encrypted"></a> [storage\_encrypted](#input\_storage\_encrypted) | Specifies whether the DB cluster is encrypted. | `bool` | `false` | no |
